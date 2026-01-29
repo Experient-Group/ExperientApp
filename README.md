@@ -38,3 +38,17 @@ This command will move the starter code to the **app-example** directory and cre
 ## Start Contributing
 
 Please checkout the Contrbiuting Section for more information
+
+## Changes Made to base structure
+
+I started by running reset-project to clean up the repo, then I did an install.
+There were a few vulnerabilities, 13 vulnerabilities (5 low, 3 moderate, 5 high),
+so I ran a audit fix next. After running with npx expo start, I noticed we're using an older version of expo, fine for now. Also installed a recommended Expo Go version for expo 53, bit insane that 55 is already in beta, looks like making widgets is going to become a lot easier.
+
+## Alternative approaches I would have liked to take, given more time.
+
+1. Make a dev build to branch off expo go for making future Expo modules.
+2. I would have made an axios interceptor for authorization for all subsequent API requests, creating a Http client inside of the utils subfolder, within api. Using it to attach an Authorization header on each future request and checking its date inside the interceptor, I would then define it inside the root, the \_layout.tsx file in this case.
+3. Incorporate testing, unit testing for the token storage, making sure to test the persistence and expiration. I would also test the isAuthenticated state, mocking a login.
+4. I would also do some integration testing with the React Native Testing Library, to make sure error messages are field specific.
+5. End to End testing as well as a storyBook Implementation.
