@@ -33,7 +33,7 @@ export default function HomeScreen() {
       <ThemedView style={styles.titleContainer}>
         <ThemedText>{getAffirmation()}</ThemedText>
       </ThemedView>
-      <Button label="Login" press={handleLogout}/>
+      <Button label="Logout" press={handleLogout} style={styles.logoutButton}/>
     </PageWrapper>
   );
 }
@@ -44,4 +44,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  logoutButton: {
+    marginTop: 10
+  }
 });

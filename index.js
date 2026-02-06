@@ -8,11 +8,13 @@ const makeServer = () => {
             this.namespace = "timetracker-api.experient.com"
             console.log('mock route called')
             this.post("/auth/login", () => {
-                return new Response(
+                const response = new Response(
                     200,
                     {
-                        "Content-Type": "application/json",
-                        "Set-Cookie": "accessToken=abc123; Path=/; HttpOnly; Secure; SameSite=Lax, refreshToken=xyz789; Path=/; HttpOnly; Secure; SameSite=Lax"
+                        "Set-Cookie": [
+                            "accessToken=abc123; Path=/; HttpOnly; Secure; SameSite=Lax",
+                            "refreshToken=xyz789; Path=/; HttpOnly; Secure; SameSite=Lax"
+                        ]
                     },
                     {
                         "user": {
@@ -35,6 +37,7 @@ const makeServer = () => {
                         }
                     }
                 );
+                return response;
 
             })
         },

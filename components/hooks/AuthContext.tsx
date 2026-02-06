@@ -1,4 +1,6 @@
-import { createContext, ReactElement, useContext, useReducer } from "react";
+import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/constants/Constants';
+import axios, { AxiosResponse } from 'axios';
+import { createContext, ReactElement, useContext, useLayoutEffect, useReducer, useRef } from "react";
 import { Alert } from "react-native";
 import { useAsyncStorage } from "./useAsyncStorage";
 
@@ -36,52 +38,73 @@ const reducer = (state: AuthState, action: AuthAction) => {
 };
 
 export const AuthProvider = ({ children }: { children: ReactElement[] }) => {
-    const { get, set } = useAsyncStorage();
+    const { get, set, deleteSession } = useAsyncStorage();
+    const initialized = useRef<boolean>(false);
     const [state, dispatch] = useReducer(reducer,
         { isLoggedIn: false });
 
+    useLayoutEffect(() => {
+        const initialize = async () => {
+            try {
+                const checkStorageForTokens = async () => {
+                    const storedAccessToken = await get('accessToken');
+                    const storedRefreshToken = await get('refreshToken');
+                    if (storedAccessToken && storedRefreshToken) {
+                        return {
+                            accessToken: storedAccessToken,
+                            refreshToken: storedRefreshToken
+                        }
+                    }
+                    return;
+                }
+
+                const storedTokens = await checkStorageForTokens();
+
+                if (storedTokens) {
+                    dispatch(LoginAction);
+                }
+
+                initialized.current = true;
+            } catch (error) {
+                console.warn('Auth tokens not found in storage');
+            }
+        }
+
+        if (!initialized.current) {
+            initialize();
+        }
+
+
+    }, []);
+
+
+
     const login = async (username: string, password: string) => {
         try {
-            const response = await fetch(
-                `timetracker-api.experient.com/auth/login`,
+            const response = await axios.post(
+                'timetracker-api.experient.com/auth/login',
+                { username, password },
                 {
-                    method: 'post',
-                    body: JSON.stringify({ username, password }),
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    timeout: 10000,
                 }
             );
 
-            // Get all Set-Cookie headers
-            const setCookieHeaders = response.headers.get('Set-Cookie');
-            console.log('Set-Cookie headers:', setCookieHeaders);
+            const { accessToken, refreshToken } = parseHeaders(response);
 
-            // Parse cookies from the Set-Cookie header
-            let accessToken = '';
-            let refreshToken = '';
-
-            if (setCookieHeaders) {
-                const cookies = setCookieHeaders.split(',');
-                cookies.forEach(cookie => {
-                    const trimmedCookie = cookie.trim();
-                    if (trimmedCookie.startsWith('accessToken=')) {
-                        accessToken = trimmedCookie.split('=')[1].split(';')[0];
-                    } else if (trimmedCookie.startsWith('refreshToken=')) {
-                        refreshToken = trimmedCookie.split('=')[1].split(';')[0];
-                    }
-                });
-            }
-
-            console.log('accessToken:', accessToken);
-            console.log('refreshToken:', refreshToken);
-
-            const result = await response.json();
-
-            // Store tokens if needed
             if (accessToken && refreshToken) {
-                await set('accessToken', accessToken);
-                await set('refreshToken', refreshToken);
+                console.log('Storing tokens in AsyncStorage...');
+
+                await set(ACCESS_TOKEN, accessToken);
+                await set(REFRESH_TOKEN, refreshToken);
+
                 dispatch(LoginAction);
             } else {
-                throw new Error('No tokens received');
+                const errorMsg = `Missing tokens - accessToken: ${accessToken ? 'present' : 'missing'}, refreshToken: ${refreshToken ? 'present' : 'missing'}`;
+                console.error(errorMsg);
+                throw new Error(`Authentication failed: ${errorMsg}`);
             }
 
         } catch (error) {
@@ -91,12 +114,54 @@ export const AuthProvider = ({ children }: { children: ReactElement[] }) => {
         }
     }
 
-    const logout = () => {
+    const logout = async () => {
+        await deleteSession();
         dispatch(LogoutAction);
     }
 
 
-    console.log('login state:', state);
+    const parseHeaders = (response: AxiosResponse<any, any, {}>) => {
+        const setCookieHeaders = response.request?.responseHeaders?.['Set-Cookie'];
+
+        // Parse cookies from the Set-Cookie header
+        let accessToken = '';
+        let refreshToken = '';
+
+        if (setCookieHeaders) {
+            // Handle both string and array formats from axios
+            const cookieString = Array.isArray(setCookieHeaders)
+                ? setCookieHeaders.join(', ')
+                : setCookieHeaders;
+
+            // Split tokens properly - handle comma separation between tokens
+            const tokens = cookieString.split(/,(?=\s*\w+=)/);
+
+            tokens.forEach((cookie: string) => {
+                const trimmedCookie = cookie.trim();
+                console.log('Processing cookie:', trimmedCookie);
+
+                if (trimmedCookie.startsWith('accessToken=')) {
+                    accessToken = trimmedCookie.split('=')[1].split(';')[0];
+                } else if (trimmedCookie.startsWith('refreshToken=')) {
+                    refreshToken = trimmedCookie.split('=')[1].split(';')[0];
+                }
+            });
+
+
+            return {
+                accessToken,
+                refreshToken
+            }
+
+        } else {
+            console.warn('No Set-Cookie headers found in request.responseHeaders');
+            console.log('Available responseHeader keys:', Object.keys(response.request?.responseHeaders || {}));
+            console.log('Response status:', response.status, response.statusText);
+        }
+
+        throw new Error("Authentication failed")
+    }
+
 
     return (
         <AuthContext.Provider value={{
