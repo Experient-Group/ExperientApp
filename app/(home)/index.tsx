@@ -1,19 +1,17 @@
 import { useAuth } from "@/core/auth/AuthProvider";
-import { Button, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Button } from "react-native-paper";
 
 export default function Home() {
+  const auth = useAuth();
 
-    const auth = useAuth()
+  return (
+    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+      <Text style={{ fontSize: 54, marginBottom: 350 }}>Home Screen</Text>
 
-    return (
-        <View
-            style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-        >
-            <Text style={{ fontSize: 24, marginBottom: 20 }}>
-                Home Screen
-            </Text>
-
-            <Button title="Logout" onPress={auth.signOut} />
-        </View>
-    );
+      <Button icon="activity" mode="contained" onPress={() => auth.signOut}>
+        Log Out
+      </Button>
+    </View>
+  );
 }

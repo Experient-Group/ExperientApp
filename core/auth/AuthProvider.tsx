@@ -17,21 +17,12 @@ interface AuthContextValue {
 }
 
 /**
- * AuthContext is intentionally private - 
+ * AuthContext is intentionally private -
  */
-const AuthContext = createContext<AuthContextValue | undefined>(
-  undefined
-);
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const [state, dispatch] = useReducer(
-    authReducer,
-    initialAuthState
-  );
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(authReducer, initialAuthState);
 
   useEffect(() => {
     const bootstrap = async () => {
@@ -56,17 +47,9 @@ export function AuthProvider({
     dispatch({ type: "LOGOUT" });
   };
 
-  const value = useMemo(
-    () => ({ state, signIn, signOut }),
-    [state]
-  );
+  const value = useMemo(() => ({ state, signIn, signOut }), [state]);
 
-
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 // used to access context
@@ -74,9 +57,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used within AuthProvider"
-    );
+    throw new Error("useAuth must be used within AuthProvider");
   }
 
   return context;

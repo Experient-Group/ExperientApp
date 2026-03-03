@@ -9,9 +9,9 @@
  * This makes transitions predictable and scalable.
  */
 export type AuthStatus =
-  | "bootstrapping"     // App launch; checking persisted token
-  | "authenticated"     // User session valid
-  | "unauthenticated";  // No valid session
+  | "bootstrapping" // App launch; checking persisted token
+  | "authenticated" // User session valid
+  | "unauthenticated"; // No valid session
 
 /**
  * Single source of truth for authentication state.

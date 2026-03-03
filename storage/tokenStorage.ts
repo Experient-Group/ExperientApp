@@ -1,10 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-const ACCESS = 'accessToken'
+import AsyncStorage from "@react-native-async-storage/async-storage";
+const ACCESS = "accessToken";
 
 // BAREBONES async storage implenmentation
 // we are only concerned with storing one string value
 // Keeping this super simple
-
 
 // STORAGE METHOD
 export const setCookie = async (value: string): Promise<any> => {
@@ -13,7 +12,7 @@ export const setCookie = async (value: string): Promise<any> => {
 };
 
 // RETREIVAL METHOD
-export const getCookie = async (): Promise< string | null> => {
+export const getCookie = async (): Promise<string | null> => {
   try {
     const res = await AsyncStorage.getItem(ACCESS);
     if (res != null) {
@@ -22,7 +21,7 @@ export const getCookie = async (): Promise< string | null> => {
       return null; // No data found
     }
   } catch (e) {
-    console.error('Error retrieving user data', e);
+    console.error("Error retrieving user data", e);
     return null;
   }
 };
@@ -31,6 +30,3 @@ export const getCookie = async (): Promise< string | null> => {
 export const removeCookie = async (): Promise<any> => {
   return await AsyncStorage.removeItem(ACCESS);
 };
-
-
-
