@@ -1,19 +1,22 @@
 import React, { createContext, useReducer } from 'react';
-import { kill, saveCookies } from '../storage/tokenStorage';
+import { removeCookie } from '../storage/tokenStorage';
 import { authReducer, initialState } from './AuthReducer';
-
-export const AuthContext = createContext<any>(null)
-
+export const AuthContext = createContext<any>(null);
 export const AuthProvider = ({ children }: any) => {
+
     const [state, dispatch] = useReducer(authReducer, initialState)
 
     const signIn = async (accessToken: string, refreshToken: string) => {
-        await saveCookies(accessToken, refreshToken)
-        dispatch({ type: 'SIGN_IN', accessToken, refreshToken })
+        // we already receive the token to sign in, no need to access a property on
+        // the string returned by getCookie (or adjust getCookies return val)
+        dispatch({
+            type: 'SIGN_IN',
+            accessToken
+        });
     }
 
     const signOut = async () => {
-        await kill()
+        removeCookie();
         dispatch({ type: 'SIGN_OUT' })
     }
 

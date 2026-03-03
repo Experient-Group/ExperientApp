@@ -1,25 +1,28 @@
-import Storage from 'expo-native-storage';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const ACCESS = 'accessToken'
-const REFRESH = 'refreshToken'
 
-export function saveCookies(accessToken: string, refreshToken: string) {
-   Storage.setItem(ACCESS, accessToken);
-   Storage.setItem(REFRESH, refreshToken);
-   
-}
+export const removeCookie = async (): Promise<any> => {
+  
+  return await AsyncStorage.removeItem(ACCESS);
+};
 
-export async function getCookies() {
-  const keys = [ACCESS, REFRESH];
-  const values = await Storage.multiGet(keys);
-  return {
-    accessToken: values,
-    refreshToken: values,
+export const setCookie = async (value: string): Promise<any> => {
+  // fire and forget
+  return await AsyncStorage.setItem(ACCESS, value);
+};
+
+export const getCookie = async (): Promise< string | null> => {
+  try {
+    const res = await AsyncStorage.getItem(ACCESS);
+    if (res != null) {
+      
+      return res;
+    } else {
+      return null; // No data found
+    }
+  } catch (e) {
+    console.error('Error retrieving user data', e);
+    return null;
   }
-}
-
-export async function kill() {
-  Storage.removeItem(ACCESS);
-  Storage.removeItem(REFRESH);
-}
+};
 

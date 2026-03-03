@@ -5,7 +5,7 @@ export type AuthState = {
 }
 
 export type AuthAction =
-  | { type: 'SIGN_IN'; accessToken: string; refreshToken: string }
+  | { type: 'SIGN_IN'; accessToken: string }
   | { type: 'SIGN_OUT' }
 
 export const initialState: AuthState = {
