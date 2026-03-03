@@ -2,19 +2,19 @@ const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
 
-const app = express();
+const server = express();
 
-app.use(cors({
+server.use(cors({
   origin: "http://localhost:5000", // adjust to your frontend
   credentials: true
 }));
 
-app.use(express.json());
+server.use(express.json());
 
 function makeToken(size = 32) {
   return crypto.randomBytes(size).toString("hex");
 }
-app.post("/user/login", (req, res) => {
+server.post("/user/login", (req, res) => {
   const { username, password } = req.body;
 
   // Mock credential check
@@ -25,15 +25,15 @@ app.post("/user/login", (req, res) => {
   const accessToken = makeToken(32);
   const refreshToken = makeToken(64);
 
-  // Access token cookie
+  // Access 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
-    secure: false,        // must be HTTPS in real usage
+    secure: false,        // this is an issue
     sameSite: "lax",
     path: "/"
   });
 
-  // Refresh token cookie
+  // Refresh 
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     secure: false,
@@ -41,7 +41,7 @@ app.post("/user/login", (req, res) => {
     path: "/"
   });
 
-  // Exact JSON response requested
+  // json response
   res.json({
     username: "VShah",
     active: true,
@@ -62,6 +62,6 @@ app.post("/user/login", (req, res) => {
   });
 });
 
-app.listen(4000, () => {
-  console.log("Mock auth server running on http://localhost:5000");
+server.listen(4000, () => {
+  console.log("BOGUS auth server running on http://localhost:5000!  NOT REAL.  Sorry!");
 });

@@ -1,30 +1,46 @@
-import { AuthContext } from '@/context/AuthContext';
-import { useColorScheme } from '@/hooks/useColorScheme';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import React, { useContext } from 'react';
-import 'react-native-reanimated';
+import { AuthProvider, useAuth } from "@/core/auth/AuthProvider";
 
-export default function RootLayout() {
+import { Stack } from "expo-router";
+import { ActivityIndicator, View } from "react-native";
 
-  const { state } = useContext(AuthContext);
+/**
+ * Navigation boundary.
+ *
+ * This file should remain thin.
+ * All business logic lives in domain layer.
+ */
+function RootNavigator() {
+  const { state } = useAuth();
 
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('@/assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
+  if (state.status === "bootstrapping") {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <ActivityIndicator size="large" />
+      </View>
+    );
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name={!state.accessToken ? 'Home' : 'Login'} />
-      </Stack>
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      {state.status === "authenticated" ? (
+        <Stack.Screen name="(app)" />
+      ) : (
+        <Stack.Screen name="(login)" />
+      )}
+    </Stack>
+  );
+}
+
+export default function Layout() {
+  return (
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   );
 }
