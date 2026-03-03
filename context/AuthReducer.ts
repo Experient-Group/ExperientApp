@@ -20,7 +20,6 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
       return {
         ...state,
         accessToken: action.accessToken,
-        refreshToken: action.refreshToken,
       }
     case 'SIGN_OUT':
       return {

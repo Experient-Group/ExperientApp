@@ -1,3 +1,6 @@
+import { AuthContext } from '@/app/app/context/AuthContext'
+import { login } from '@/app/app/services/authService'
+import { colors } from '@/app/app/theme/colors'
 import React, { useContext, useState } from 'react'
 import {
     Alert,
@@ -7,21 +10,21 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native'
-import { AuthContext } from '../context/AuthContext'
-import { login } from '../services/authService'
-import { colors } from '../theme/colors'
 
 export default function LoginScreen() {
+
     const { signIn } = useContext(AuthContext)
+
+    // localized login component states  
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
 
-    const handleLogin = async () => {
+    const lognHandler = async () => {
         try {
-            const res: any = await login(username, password)
-            signIn(res.accessToken, res.refreshToken)
+            const res: any = await login(username, password);
+            signIn(res.accessToken, res.refreshToken);
         } catch {
-            Alert.alert('Login Failed', 'Please enter valid credentials.')
+            Alert.alert('* LOGIN ERRORE *', 'Please check your username or password')
         }
     }
 
@@ -44,7 +47,7 @@ export default function LoginScreen() {
                 onChangeText={setPassword}
             />
 
-            <TouchableOpacity style={styles.button} onPress={handleLogin}>
+            <TouchableOpacity style={styles.button} onPress={lognHandler}>
                 <Text style={styles.buttonText}>Login</Text>
             </TouchableOpacity>
         </View>
@@ -55,6 +58,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.background,
+        backgroundImage: 'img/bg.png',
         justifyContent: 'center',
         padding: 24,
     },
@@ -66,6 +70,7 @@ const styles = StyleSheet.create({
     },
     input: {
         borderWidth: 1,
+        margin: 8,
         borderColor: colors.border,
         borderRadius: 8,
         padding: 14,

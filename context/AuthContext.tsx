@@ -1,6 +1,7 @@
+import { authReducer, initialState } from '@/context/AuthReducer';
+import { removeCookie } from '@/storage/tokenStorage';
 import React, { createContext, useReducer } from 'react';
-import { removeCookie } from '../storage/tokenStorage';
-import { authReducer, initialState } from './AuthReducer';
+
 export const AuthContext = createContext<any>(null);
 export const AuthProvider = ({ children }: any) => {
 
