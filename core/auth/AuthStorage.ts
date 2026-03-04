@@ -1,25 +1,27 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+const ACCESS = 'RN123';
 
 /**
- * Storage key isolated in one location.
- * Prevents key drift across codebase.
+ * STORAGE METHOD
+ * MMKV is synchronous, so no async/await needed
  */
-const ACCESS_TOKEN_KEY = "accessToken";
+export const setCookie = async (value: string): Promise<void> => {
+
+  await AsyncStorage.setItem(ACCESS, value);
+};
 
 /**
- * authStorage is the only module allowed
- * to interact directly with AsyncStorage.
+ * RETRIEVAL METHOD
  */
-export const authStorage = {
-  async getToken(): Promise<string | null> {
-    return AsyncStorage.getItem(ACCESS_TOKEN_KEY);
-  },
+export const getCookie = async (): Promise<string | null> => {
+  const value = await AsyncStorage.getItem(ACCESS);
+  return value ?? null;
+};
 
-  async setToken(token: string): Promise<void> {
-    await AsyncStorage.setItem(ACCESS_TOKEN_KEY, token);
-  },
-
-  async clearToken(): Promise<void> {
-    await AsyncStorage.removeItem(ACCESS_TOKEN_KEY);
-  },
+/**
+ * DELETE METHOD
+ */
+export const removeCookie = async (): Promise<void> => {
+  await AsyncStorage.removeItem(ACCESS);
 };

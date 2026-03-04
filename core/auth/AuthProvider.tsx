@@ -1,13 +1,12 @@
 import React, {
   createContext,
   ReactNode,
-  useContext,
   useEffect,
   useMemo,
-  useReducer,
+  useReducer
 } from "react";
-import { authReducer, initialAuthState } from "./AuthReducer";
-import { authStorage } from "./AuthStorage";
+import { AuthReducer, initialAuthState } from "./AuthReducer";
+import { getCookie, removeCookie, setCookie } from "./AuthStorage";
 import { AuthState } from "./types";
 
 interface AuthContextValue {
@@ -16,17 +15,26 @@ interface AuthContextValue {
   signOut(): Promise<void>;
 }
 
-/**
- * AuthContext is intentionally private -
- */
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(authReducer, initialAuthState);
+export const AuthContext = createContext<AuthContextValue | undefined>(
+  undefined
+);
+
+export function AuthProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [state, dispatch] = useReducer(
+
+    AuthReducer,
+    initialAuthState
+  );
 
   useEffect(() => {
     const bootstrap = async () => {
-      const token = await authStorage.getToken();
+
+      const token = await getCookie()
 
       dispatch({
         type: "BOOTSTRAP_COMPLETE",
@@ -38,27 +46,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (token: string) => {
-    await authStorage.setToken(token);
+
+    await setCookie(token);
     dispatch({ type: "LOGIN_SUCCESS" });
   };
 
   const signOut = async () => {
-    await authStorage.clearToken();
+    await removeCookie();
     dispatch({ type: "LOGOUT" });
   };
 
-  const value = useMemo(() => ({ state, signIn, signOut }), [state]);
+  const value = useMemo(
+    () => ({ state, signIn, signOut }),
+    [state]
+  );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
-// used to access context
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
-  }
-
-  return context;
-}

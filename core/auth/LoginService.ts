@@ -1,17 +1,19 @@
-/**
- 
- * Mirrors backend 
- */
+
 export interface LoginResponse {
   accessToken: string;
 }
 
-// Fake login request.
+// FAKE login request
 
 // IN PROD ..
-//  - This would call fetch/axios
+//  - This might call fetch/axios
 //  - Interceptors would attach cookies
-//  - Error mapping would be centralized
+//  - Error mapping would be centralized (datadog)
+//  - Error mapping would be centralized (datadog)
+//  - Error mapping would be centralized (datadog)
+
+
+// 
 
 export async function login(
   username: string,
@@ -24,6 +26,6 @@ export async function login(
       } else {
         reject(new Error("Invalid credentials"));
       }
-    }, 700);
+    }, 790);
   });
 }
