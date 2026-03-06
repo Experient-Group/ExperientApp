@@ -3,9 +3,30 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/constants/*": [
+        "./constants/*"
+      ],
+      "@/constants": [
+        "./`constants"
+      ],
+      "@/core/*": [
+        "./core/*"
+      ],
+      "@/core": [
+        "./`core"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@/assets": [
+        "./`assets"
+      ],
+      "@/components/*": [
+        "./components/*"
+      ],
+      "@/components": [
+        "./`components"
+      ],
     }
   },
   "include": [
