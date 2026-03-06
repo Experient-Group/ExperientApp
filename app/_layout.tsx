@@ -1,33 +1,40 @@
-import { AuthContext, AuthProvider } from "@/core/auth/AuthProvider";
-import { Stack } from "expo-router";
-import { useContext } from "react";
+import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
+import { Stack } from 'expo-router';
 
 function RootNavigator() {
 
-  const context = useContext(AuthContext);
 
-  console.log('CONTEXT >>>>', context)
-
-  const userLoggedIn = context!.state.status === 'unauthenticated';
-
-  console.log()
+  const { state } = useAuth();
 
   return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: "#4A4A4A" },
+        headerTintColor: "#fff",
+        headerTitleStyle: { fontWeight: "bold" },
+      }}
+    >
+      <Stack.Protected guard={!state.isLoggedIn}>
+        <Stack.Screen name="index" options={{ title: "Log In" }} />
+      </Stack.Protected>
 
-    <Stack screenOptions={{ headerShown: false }}>
-      {userLoggedIn ? (
-        <Stack.Screen name="(home)" />
-      ) : (
-        <Stack.Screen name="(login)" />
-      )}
+      <Stack.Protected guard={state.isLoggedIn}>
+        <Stack.Screen name="home" options={{ title: "Home Page" }} />
+      </Stack.Protected>
     </Stack>
   );
 }
 
-export default function Layout() {
+
+
+export default function RootLayout() {
+
   return (
+
     <AuthProvider>
       <RootNavigator />
     </AuthProvider>
+
   );
 }
+

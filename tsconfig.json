@@ -3,9 +3,36 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@/*": ["./*", "./app-example/*"],
-      "$/*": ["./app/*"]
+      "@/constants/*": [
+        "./constants/*"
+      ],
+      "@/constants": [
+        "./`constants"
+      ],
+      "@/core/*": [
+        "./core/*"
+      ],
+      "@/core": [
+        "./`core"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@/assets": [
+        "./`assets"
+      ],
+      "@/components/*": [
+        "./components/*"
+      ],
+      "@/components": [
+        "./`components"
+      ],
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
 }

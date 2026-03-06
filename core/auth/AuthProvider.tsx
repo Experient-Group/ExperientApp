@@ -1,71 +1,118 @@
 import React, {
   createContext,
   ReactNode,
+  useContext,
   useEffect,
   useMemo,
-  useReducer
+  useReducer,
 } from "react";
-import { AuthReducer, initialAuthState } from "./AuthReducer";
-import { getCookie, removeCookie, setCookie } from "./AuthStorage";
-import { AuthState } from "./types";
+
+import {
+  deleteLoginResponse,
+  getLoginResponse,
+  setLoginResponse,
+} from "./AuthStorage";
+
+import { authReducer, initialAuthState } from "./authReducer";
+
+import { AuthState, LoginResponse } from "./types";
+import { isExpired } from "./utils";
 
 interface AuthContextValue {
   state: AuthState;
-  signIn(token: string): Promise<void>;
+  signIn(token: LoginResponse): Promise<void>;
   signOut(): Promise<void>;
 }
+
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used inside an AuthProvider");
+  }
+  return context;
+}
+
 
 
 export const AuthContext = createContext<AuthContextValue | undefined>(
   undefined
 );
 
-export function AuthProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const [state, dispatch] = useReducer(
-
-    AuthReducer,
-    initialAuthState
-  );
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(authReducer, initialAuthState);
 
   useEffect(() => {
     const bootstrap = async () => {
+      try {
+        const stored = await getLoginResponse();
 
-      const token = await getCookie()
+        // no session saved
+        if (!stored) {
+          dispatch({ type: "BOOTSTRAP_COMPLETE", isAuthenticated: false });
+          return;
+        }
 
-      dispatch({
-        type: "BOOTSTRAP_COMPLETE",
-        isAuthenticated: Boolean(token),
-      });
+        const expired = isExpired(Number(stored.ttl))
+
+        if (expired) {
+          await deleteLoginResponse();
+          dispatch({ type: "LOGOUT" });
+          return;
+        }
+
+        // token is still valid
+        dispatch({ type: "LOGIN_SUCCESS" });
+
+      } catch (e) {
+        dispatch({ type: "LOGIN_SUCCESS" });
+      }
     };
 
     bootstrap();
   }, []);
 
-  const signIn = async (token: string) => {
+  const bootstrap = async () => {
+    let userAuthenticated = false;
 
-    await setCookie(token);
+    const loginResponse = await getLoginResponse();
+
+    if (loginResponse?.ttl) {
+      const ttl = parseInt(loginResponse.ttl);
+
+
+      if (!isExpired(ttl)) {
+        userAuthenticated = true;
+      }
+    }
+
+    dispatch({
+      type: "BOOTSTRAP_COMPLETE",
+      isAuthenticated: userAuthenticated,
+
+    });
+  };
+
+
+  const signIn = async (token: LoginResponse) => {
+    await setLoginResponse(token);
     dispatch({ type: "LOGIN_SUCCESS" });
   };
 
   const signOut = async () => {
-    await removeCookie();
+    await deleteLoginResponse();
     dispatch({ type: "LOGOUT" });
   };
 
   const value = useMemo(
-    () => ({ state, signIn, signOut }),
+    () => ({
+      state,
+      signIn,
+      signOut,
+    }),
     [state]
   );
 
-
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
